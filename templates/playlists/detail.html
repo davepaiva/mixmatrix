@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>
+        {% if playlist %}
+            {{ playlist.name }} • MixMatrix
+        {% else %}
+            Playlist • MixMatrix
+        {% endif %}
+    </title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #0f172a;
+            color: #e5e7eb;
+        }
+
+        .page {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem;
+        }
+
+        a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .cover {
+            width: 160px;
+            height: 160px;
+            border-radius: 0.5rem;
+            background-color: #020617;
+            border: 1px solid #1f2937;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #6b7280;
+            overflow: hidden;
+        }
+
+        .cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .meta-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta-sub {
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+
+        .back-link {
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background-color: #020617;
+            border-radius: 0.75rem;
+            padding: 1.25rem 1.5rem;
+            border: 1px solid #1f2937;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.8);
+        }
+
+        .tracks-wrapper {
+            margin-top: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #1f2937;
+            background-color: #020617;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.8);
+            overflow: hidden;
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 640px;
+        }
+
+        thead {
+            background: linear-gradient(to right, #0f172a, #111827);
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        th {
+            font-weight: 600;
+            color: #9ca3af;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #020617;
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: #020617;
+        }
+
+        tbody tr:hover {
+            background-color: #0b1120;
+        }
+
+        .error {
+            color: #fca5a5;
+            font-size: 0.9rem;
+        }
+
+        .empty {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            padding: 1rem 1.5rem;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-top: 1px solid #1f2937;
+            font-size: 0.85rem;
+        }
+
+        .pagination-links {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.35rem 0.75rem;
+            border-radius: 9999px;
+            border: 1px solid #1f2937;
+            background-color: #020617;
+            color: #e5e7eb;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .button[disabled] {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .button-primary {
+            border-color: #2563eb;
+            background: linear-gradient(to right, #2563eb, #1d4ed8);
+        }
+
+        .button-primary:hover {
+            filter: brightness(1.05);
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                padding: 1.5rem 1rem 2rem;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .meta-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="back-link">
+            <a href="/dashboard/">&larr; Back to dashboard</a>
+        </div>
+
+        {% if error %}
+            <div class="card">
+                <p class="error">{{ error }}</p>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="header">
+                    <div class="cover">
+                        {% if playlist and playlist.images and playlist.images.0.url %}
+                            <img src="{{ playlist.images.0.url }}" alt="{{ playlist.name }}">
+                        {% else %}
+                            <span>No image</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div class="meta-title">
+                            {% if playlist %}
+                                {{ playlist.name }}
+                            {% else %}
+                                Playlist
+                            {% endif %}
+                        </div>
+                        <div class="meta-sub">
+                            {% if playlist and playlist.owner %}
+                                By {{ playlist.owner.display_name|default:"Unknown" }}
+                            {% endif %}
+                            {% if page_info.total %}
+                                &nbsp;&middot;&nbsp;{{ page_info.total }} tracks
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="tracks-wrapper">
+                {% if tracks %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Title</th>
+                                    <th>Artists</th>
+                                    <th>Album</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in tracks %}
+                                    {% if item.track %}
+                                        <tr>
+                                            <td>
+                                                {% if page_info.offset %}
+                                                    {{ page_info.offset|add:forloop.counter }}
+                                                {% else %}
+                                                    {{ forloop.counter }}
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ item.track.name }}</td>
+                                            <td>
+                                                {% if item.track.artists %}
+                                                    {% for artist in item.track.artists %}
+                                                        {{ artist.name }}{% if not forloop.last %}, {% endif %}
+                                                    {% endfor %}
+                                                {% else %}
+                                                    Unknown
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if item.track.album %}
+                                                    {{ item.track.album.name }}
+                                                {% else %}
+                                                    &mdash;
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <div class="pagination-links">
+                            {% if page_info.previous_offset is not None %}
+                                <a class="button" href="?offset={{ page_info.previous_offset }}&limit={{ page_info.limit }}">Previous</a>
+                            {% else %}
+                                <button class="button" disabled>Previous</button>
+                            {% endif %}
+
+                            {% if page_info.next_offset is not None %}
+                                <a class="button button-primary" href="?offset={{ page_info.next_offset }}&limit={{ page_info.limit }}">Next</a>
+                            {% else %}
+                                <button class="button" disabled>Next</button>
+                            {% endif %}
+                        </div>
+                        <div>
+                            {% if page_info.total %}
+                                Total tracks: {{ page_info.total }}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="empty">
+                        <p>No tracks found for this playlist.</p>
+                    </div>
+                {% endif %}
+            </section>
+        {% endif %}
+    </div>
+</body>
+</html>
+

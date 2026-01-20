@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MixMatrix - Home</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #0f172a;
+            color: #e5e7eb;
+        }
+
+        .page {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-top: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .card {
+            background-color: #020617;
+            border-radius: 0.75rem;
+            padding: 1.25rem 1.5rem;
+            border: 1px solid #1f2937;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.8);
+        }
+
+        .meta {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+
+        .logout {
+            margin-top: 1.5rem;
+        }
+
+        .playlists-section {
+            margin-top: 2rem;
+        }
+
+        .playlists-wrapper {
+            margin-top: 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid #1f2937;
+            background-color: #020617;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.8);
+            overflow: hidden;
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 480px;
+        }
+
+        thead {
+            background: linear-gradient(to right, #0f172a, #111827);
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            font-weight: 600;
+            color: #9ca3af;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #020617;
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: #020617;
+        }
+
+        tbody tr:hover {
+            background-color: #0b1120;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .badge-public {
+            background-color: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+        }
+
+        .badge-private {
+            background-color: rgba(248, 113, 113, 0.15);
+            color: #fca5a5;
+        }
+
+        .error {
+            color: #fca5a5;
+            font-size: 0.9rem;
+        }
+
+        .empty {
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                padding: 1.5rem 1rem 2rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="card">
+            <h1>Welcome, {{ user.get_full_name|default:user.username }}!</h1>
+
+            {% if spotify_profile %}
+                <div class="meta">
+                    <p>Spotify ID: {{ spotify_profile.spotify_id }}</p>
+                    <p>Spotify status: Connected</p>
+                </div>
+            {% else %}
+                <div class="meta">
+                    <p>You are not currently connected to Spotify.</p>
+                </div>
+            {% endif %}
+
+            <div class="logout">
+                <a href="{% url 'auth:logout' %}">Logout</a>
+            </div>
+        </div>
+
+        <section class="playlists-section">
+            <h2>Your Spotify Playlists</h2>
+
+            {% if playlists_error %}
+                <p class="error">{{ playlists_error }}</p>
+            {% else %}
+                <div class="playlists-wrapper">
+                    {% if playlists %}
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Owner</th>
+                                        <th>Tracks</th>
+                                        <th>Visibility</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for playlist in playlists %}
+                                        <tr>
+                                            <td>
+                                                {% if playlist.id %}
+                                                    <a href="{% url 'playlist_detail' playlist.id %}">
+                                                        {{ playlist.name }}
+                                                    </a>
+                                                {% else %}
+                                                    {{ playlist.name }}
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ playlist.owner.display_name|default:"Unknown" }}</td>
+                                            <td>{{ playlist.tracks.total|default:"-" }}</td>
+                                            <td>
+                                                {% if playlist.public %}
+                                                    <span class="badge badge-public">Public</span>
+                                                {% else %}
+                                                    <span class="badge badge-private">Private</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if playlist.external_urls.spotify %}
+                                                    <a href="{{ playlist.external_urls.spotify }}" target="_blank" rel="noopener noreferrer">
+                                                        Open in Spotify
+                                                    </a>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty">
+                            <p>No playlists found for your Spotify account yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>
